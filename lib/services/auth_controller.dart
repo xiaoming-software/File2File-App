@@ -1,7 +1,9 @@
 import 'package:file2file/l10n/app_l10n.dart';
 import 'package:flutter/foundation.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/account.dart';
+import '../utils/ecosystem_links.dart';
 import '../utils/user_facing_error.dart';
 import 'app_debug_log.dart';
 import 'auth_store.dart';
@@ -50,8 +52,100 @@ class AuthController extends ChangeNotifier {
 
   int get registerRemaining => _store.quickRegisterRemaining();
 
+  /// 当前账号是否已绑定可登录 webrpc.cn 的 Portal 邮箱密码。
+  bool get hasPortalCredentials {
+    final a = account;
+    if (a == null) return false;
+    return (a.email ?? '').trim().isNotEmpty &&
+        (a.portalPassword ?? '').trim().isNotEmpty;
+  }
+
+  /// Token 过期时间（毫秒）；0 表示未知。
+  int get tokenExpireTimeMs => account?.expireTimeMs ?? 0;
+
+  /// 剩余整天数（已过期为负数）；过期时间未知时返回 null。
+  int? get tokenDaysRemaining {
+    final ms = tokenExpireTimeMs;
+    if (ms <= 0) return null;
+    final diff = ms - DateTime.now().millisecondsSinceEpoch;
+    return (diff / Duration.millisecondsPerDay).ceil();
+  }
+
+  /// 剩余 ≤3 天（含已过期）时展示续费横幅。
+  bool get shouldShowRenewBanner {
+    final days = tokenDaysRemaining;
+    return days != null && days <= 3;
+  }
+
+  bool get isTokenExpired {
+    final days = tokenDaysRemaining;
+    return days != null && days <= 0;
+  }
+
   void _bumpLoginFormClear() {
     loginFormGeneration++;
+  }
+
+  /// 打开 webrpc「我的 Token」：有 Portal 则 SSO 自动登录，否则打开未登录订单页。
+  ///
+  /// 返回说明文案：无 Portal 凭证时会提示用户需手动登录官网。
+  Future<String?> openRenewOrManageTokens() async {
+    final current = account;
+    if (current != null && hasPortalCredentials) {
+      try {
+        final url = await _portal.createConsoleSsoLink(
+          email: current.email!.trim(),
+          password: current.portalPassword!.trim(),
+          redirect: 'token',
+        );
+        final ok = await launchUrl(
+          Uri.parse(url),
+          mode: LaunchMode.externalApplication,
+        );
+        if (!ok) {
+          throw PortalException('无法打开浏览器'.tr);
+        }
+        return null;
+      } catch (e) {
+        AppDebugLog.log('SSO open failed: $e');
+        errorMessage = e is PortalException ? e.message : userFacingError(e);
+        notifyListeners();
+        rethrow;
+      }
+    }
+    final ok = await EcosystemLinks.open(EcosystemLinks.webrpcOrders);
+    if (!ok) {
+      throw PortalException('无法打开浏览器'.tr);
+    }
+    return '当前本机没有 webrpc 控制台账号密码，已打开官网，请手动登录后续费。若曾用一键注册，请重新一键注册或在本页查看是否已保存凭证。'
+        .tr;
+  }
+
+  /// 用 Portal 会话刷新当前设备 Token 过期时间并写回本机。
+  Future<int?> refreshTokenExpiry({bool silent = false}) async {
+    final current = account;
+    if (current == null || !hasPortalCredentials) return null;
+    try {
+      final ms = await _portal.refreshDeviceExpireTime(
+        email: current.email!.trim(),
+        portalPassword: current.portalPassword!.trim(),
+        deviceToken: current.token,
+      );
+      final updated = current.copyWith(expireTimeMs: ms);
+      account = updated;
+      await _store.upsertAccount(updated);
+      savedAccounts = await _store.loadAccounts();
+      notifyListeners();
+      return ms;
+    } catch (e) {
+      AppDebugLog.log('refreshTokenExpiry failed: $e');
+      if (!silent) {
+        errorMessage = e is PortalException ? e.message : userFacingError(e);
+        notifyListeners();
+        rethrow;
+      }
+      return null;
+    }
   }
 
   Future<void> bootstrap() async {
@@ -85,10 +179,23 @@ class AuthController extends ChangeNotifier {
     String passphrase = '',
     bool remember = true,
   }) async {
+    final t = token.trim();
+    // 保留本机已存的 Portal 邮箱/密码（一键注册后点登录时绝不能冲掉）。
+    SavedAccount? existing;
+    for (final a in await _store.loadAccounts()) {
+      if (a.token.trim() == t) {
+        existing = a;
+        break;
+      }
+    }
     final saved = SavedAccount(
-      token: token.trim(),
+      token: t,
       password: password.trim(),
       passphrase: passphrase.trim(),
+      email: existing?.email,
+      portalPassword: existing?.portalPassword,
+      expireTimeMs: existing?.expireTimeMs ?? 0,
+      autoRegistered: existing?.autoRegistered ?? false,
     );
     await _runBusy(() => _loginInternal(saved, remember: remember));
   }

@@ -12,7 +12,9 @@ import '../services/chat_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/app_snack.dart';
 import '../utils/webrpc_qr.dart';
+import '../utils/ecosystem_links.dart';
 import '../widgets/connection_form_sheet.dart';
+import '../widgets/eco_link_row.dart';
 import 'chat_screen.dart';
 import 'peer_qr_enlarge_screen.dart';
 import 'peer_qr_scan_screen.dart';
@@ -515,11 +517,16 @@ class _Empty extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              '添加对方 Token 与认证口令后即可文字聊天、传文件'.tr,
+              '添加对方 Token 与认证口令后即可文字聊天、传文件。连电脑请使用 File2File-Desktop。'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(color: AppTheme.ink.withValues(alpha: 0.65)),
             ),
-            const SizedBox(height: 20),
+            EcoLinkRow(
+              text: '桌面端开源仓库：'.tr,
+              linkLabel: '打开 File2File-Desktop GitHub'.tr,
+              uri: EcosystemLinks.desktopRepo,
+            ),
+            const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: onCreate,
               icon: const Icon(Icons.add),
@@ -818,10 +825,16 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
     return ConnectionFormSheet(
       icon: Icons.chat_bubble_rounded,
       title: '新建会话'.tr,
-      subtitle: '扫一扫对方二维码，或手动填写 Token 与口令'.tr,
+      subtitle: '可连接另一台手机 App，或电脑上的 File2File-Desktop'.tr,
       primaryLabel: _connectNow ? '创建并连接'.tr : '创建'.tr,
       onPrimary: _submit,
       children: [
+        EcoLinkRow(
+          text: '还没有电脑端？下载并运行 File2File-Desktop：'.tr,
+          linkLabel: '打开 File2File-Desktop GitHub'.tr,
+          uri: EcosystemLinks.desktopRepo,
+        ),
+        const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: _scanPeerQr,
           icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),

@@ -1,7 +1,12 @@
 #!/bin/bash
 set -euo pipefail
-export JAVA_HOME="${JAVA_HOME:-/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home}"
-export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+export JAVA_HOME="${JAVA_HOME:-/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home}"
+export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}"
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+# 永远用固定 Gradle 家目录，禁止沙箱临时目录导致每次重下 Gradle
+export GRADLE_USER_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"
+export FLUTTER_STORAGE_BASE_URL="${FLUTTER_STORAGE_BASE_URL:-https://storage.flutter-io.cn}"
+export PUB_HOSTED_URL="${PUB_HOSTED_URL:-https://pub.flutter-io.cn}"
 export PATH="$JAVA_HOME/bin:$HOME/development/flutter/bin:$ANDROID_HOME/platform-tools:$PATH"
 
 cd "$(dirname "$0")/.."
@@ -12,13 +17,16 @@ if [[ -z "${SERIAL}" ]]; then
 fi
 
 echo "==> 设备: ${SERIAL}"
-echo "==> 开始 flutter build apk --release (arm64 + armeabi-v7a) ..."
-flutter build apk --release --target-platform android-arm64,android-arm
+echo "==> GRADLE_USER_HOME=${GRADLE_USER_HOME}"
+echo "==> START $(date +%H:%M:%S) flutter build apk --release (本机 ABI 优先: arm)"
+# 红米 9A 等设备只要 armeabi-v7a；日常测试别再打双 ABI
+flutter build apk --release --target-platform android-arm
 APK="build/app/outputs/flutter-apk/app-release.apk"
 DIST="dist/File2File-Android-release.apk"
 mkdir -p dist
 cp -f "$APK" "$DIST"
 ls -lh "$APK" "$DIST"
+echo "==> END $(date +%H:%M:%S)"
 
 echo "==> 推送到手机 /sdcard/Download/File2File-release.apk ..."
 adb -s "$SERIAL" push "$APK" /sdcard/Download/File2File-release.apk

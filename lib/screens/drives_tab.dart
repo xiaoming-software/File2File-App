@@ -10,7 +10,9 @@ import '../services/drive_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/app_snack.dart';
 import '../utils/webrpc_qr.dart';
+import '../utils/ecosystem_links.dart';
 import '../widgets/connection_form_sheet.dart';
+import '../widgets/eco_link_row.dart';
 import 'drive_browser_screen.dart';
 import 'peer_qr_scan_screen.dart';
 
@@ -196,11 +198,16 @@ class _Empty extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              '添加 mywebdisk-server 的 Token 与口令（须与登录 Token 不同）'.tr,
+              '远端需先安装并运行 mywebdisk-server，再用其 Token 与口令连接（须与登录 Token 不同）'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(color: AppTheme.ink.withValues(alpha: 0.55)),
             ),
-            const SizedBox(height: 18),
+            EcoLinkRow(
+              text: '服务端开源仓库与启动说明：'.tr,
+              linkLabel: '打开 mywebdisk GitHub'.tr,
+              uri: EcosystemLinks.mywebdiskRepo,
+            ),
+            const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: onCreate,
               icon: const Icon(Icons.add),
@@ -377,10 +384,16 @@ class _CreateDriveSheetState extends State<_CreateDriveSheet> {
     return ConnectionFormSheet(
       icon: Icons.cloud_rounded,
       title: '新建网盘'.tr,
-      subtitle: '扫一扫或手动填写；Token 须与当前登录账号不同'.tr,
+      subtitle: '先在电脑运行 mywebdisk-server，再扫码或填写其 Token（须与登录 Token 不同）'.tr,
       primaryLabel: _connectNow ? '创建并连接'.tr : '创建'.tr,
       onPrimary: _submit,
       children: [
+        EcoLinkRow(
+          text: '还不了解服务端？查看安装与启动说明：'.tr,
+          linkLabel: '打开 mywebdisk GitHub'.tr,
+          uri: EcosystemLinks.mywebdiskRepo,
+        ),
+        const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: _scanPeerQr,
           icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),

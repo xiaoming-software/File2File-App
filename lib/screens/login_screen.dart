@@ -137,7 +137,12 @@ class _LoginScreenState extends State<LoginScreen> {
         _passphraseCtrl.clear();
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Token 已领取，请设置认证口令后登录'.tr)),
+        SnackBar(
+          content: Text(
+            'Token 已领取。请设置认证口令后登录；webrpc 账号密码会保存在「我的」页，勿清除本机账号。'
+                .tr,
+          ),
+        ),
       );
     } catch (e) {
       if (!mounted) return;
@@ -430,10 +435,20 @@ class _BrandBlock extends StatelessWidget {
                   ),
                   recognizer: webrpcTap,
                 ),
-                TextSpan(text: ' p2p 的文件传输和网盘管理'.tr),
+                TextSpan(text: '：Token 在 webrpc.cn 领取、续费与管理'.tr),
               ],
             ),
             textAlign: TextAlign.center,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '一键注册可试用；到期后请用账号中心凭证登录官网续费'.tr,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 12.5,
+            height: 1.35,
+            color: AppTheme.ink.withValues(alpha: 0.45),
           ),
         ),
       ],

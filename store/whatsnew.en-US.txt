@@ -1,0 +1,5 @@
+• New Me tab: Portal account, password, and expiry at a glance
+• One-tap renew / manage tokens (opens console “My Tokens”)
+• Reminder banner when expiry is within 3 days
+• Clearer ecosystem links from login and drive flows
+• Stability and UX improvements

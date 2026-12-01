@@ -6,6 +6,8 @@ const Map<String, String> kEnTranslations = {
   'Token 密码': 'Token password',
   'Token 尚未就绪，请稍后在控制台查看或重试': 'Token is not ready yet. Check the console later or try again.',
   'Token 已领取，请设置认证口令后登录': 'Token claimed. Set an auth passphrase, then sign in.',
+  'Token 已领取。请设置认证口令后登录；webrpc 账号密码会保存在「我的」页，勿清除本机账号。':
+      'Token claimed. Set a passphrase and sign in; webrpc account credentials are saved under Me — do not clear the local account.',
   'Token：\$token\\n认证口令：\$passLine': 'Token: \$token\\nAuth passphrase: \$passLine',
   'WebrpcClient_New 返回空句柄': 'WebrpcClient_New returned a null handle',
   'macOS 调试需要 libwebrpc-Mac.dylib，或改用 Android/iOS 真机与 arm64 模拟器': 'macOS debugging requires libwebrpc-Mac.dylib, or use an Android/iOS device or an arm64 simulator',
@@ -336,4 +338,79 @@ const Map<String, String> kEnTranslations = {
   '连接通道异常，正在恢复，请稍后重试': 'Connection channel error. Restoring — try again shortly.',
   '尚未连接，请先连接后再试': 'Not connected yet. Connect first, then try again.',
   '操作失败，请重试': 'Something went wrong. Please try again.',
+  '：Token 在 webrpc.cn 领取、续费与管理': ': claim, renew, and manage Tokens on webrpc.cn',
+  '一键注册可试用；到期后请用账号中心凭证登录官网续费':
+      'One-tap signup includes a trial. When it expires, use Account Center credentials on the website to renew.',
+  '账号中心': 'Account Center',
+  'webrpc 账号、密码与 Token 过期时间': 'webrpc account, password, and Token expiry',
+  '生态与下载': 'Ecosystem & downloads',
+  'webrpc / Desktop / 网盘 / App 仓库': 'webrpc / Desktop / drive / App repos',
+  'webrpc 账号': 'webrpc account',
+  '账号与 Token 在 webrpc.cn 维护管理；本页凭证仅保存在本机，仅本 App 可读写。':
+      'Accounts and Tokens are managed on webrpc.cn. Credentials on this page stay on this device and are readable only by this app.',
+  '登录账号': 'Sign-in email',
+  '登录密码': 'Sign-in password',
+  '显示密码': 'Show password',
+  '隐藏密码': 'Hide password',
+  '当前为手动 Token 登录，未绑定 webrpc 控制台账号。续费请自行登录 webrpc.cn。':
+      'You signed in with a Token manually and have no webrpc console account linked. Sign in on webrpc.cn yourself to renew.',
+  'Token 过期时间': 'Token expiry',
+  '未知（可点下方刷新，或前往 webrpc 查看）':
+      'Unknown (tap Refresh below, or check on webrpc)',
+  '{date}（已过期）': '{date} (expired)',
+  '{date}（剩余 {days} 天）': '{date} ({days} days left)',
+  '前往 webrpc 续费 / 管理 Token': 'Open webrpc to renew / manage Tokens',
+  '刷新过期时间': 'Refresh expiry',
+  '已更新过期时间': 'Expiry updated',
+  '刷新失败': 'Refresh failed',
+  '打开 webrpc 官网': 'Open webrpc website',
+  '已复制{label}': 'Copied {label}',
+  '续费': 'Renew',
+  '无法打开续费页面': 'Could not open the renew page',
+  '试用/套餐已于 {date} 过期，续费后可继续使用。':
+      'Your trial/plan expired on {date}. Renew to continue.',
+  'Token 将于 {date} 过期（剩余 {days} 天），请及时续费。':
+      'Token expires on {date} ({days} days left). Please renew soon.',
+  '无法生成控制台登录链接，请稍后重试':
+      'Could not create a console sign-in link. Please try again later.',
+  '未找到当前设备 Token，请到 webrpc 控制台核对':
+      'Current device Token not found. Check it in the webrpc console.',
+  '邮箱和密码不能为空': 'Email and password are required',
+  'File2File 基于 webrpc。Token 在官网管理；电脑端与网盘服务端均为开源项目。':
+      'File2File is built on webrpc. Tokens are managed on the website; the desktop app and drive server are open source.',
+  'Token 领取、续费与控制台管理': 'Claim Tokens, renew, and use the console',
+  '本手机客户端开源仓库；安卓可从 Releases 下载 APK':
+      'Open-source mobile client; Android APKs are on Releases',
+  '打开 Releases': 'Open Releases',
+  'Windows / macOS / Linux 桌面端，与手机互通聊天与传文件':
+      'Windows / macOS / Linux desktop app for chat and file transfer with your phone',
+  '自建个人网盘服务端；在存放文件的电脑上运行后再用本 App 连接':
+      'Self-hosted personal drive server — run it on the machine that stores files, then connect from this app',
+  '远端需先安装并运行 mywebdisk-server，再用其 Token 与口令连接（须与登录 Token 不同）':
+      'Install and run mywebdisk-server on the remote machine first, then connect with its Token and passphrase (must differ from your sign-in Token)',
+  '服务端开源仓库与启动说明：': 'Server repo and setup guide:',
+  '打开 mywebdisk GitHub': 'Open mywebdisk on GitHub',
+  '先在电脑运行 mywebdisk-server，再扫码或填写其 Token（须与登录 Token 不同）':
+      'Run mywebdisk-server on the computer first, then scan or enter its Token (must differ from your sign-in Token)',
+  '还不了解服务端？查看安装与启动说明：':
+      'New to the server? See install and startup docs:',
+  '添加对方 Token 与认证口令后即可文字聊天、传文件。连电脑请使用 File2File-Desktop。':
+      'Add their Token and passphrase to chat and send files. Use File2File-Desktop to connect a computer.',
+  '桌面端开源仓库：': 'Desktop app repository:',
+  '打开 File2File-Desktop GitHub': 'Open File2File-Desktop on GitHub',
+  '可连接另一台手机 App，或电脑上的 File2File-Desktop':
+      'Connect another phone app, or File2File-Desktop on a computer',
+  '还没有电脑端？下载并运行 File2File-Desktop：':
+      'Need the desktop app? Download and run File2File-Desktop:',
+  '我的': 'Me',
+  'webrpc 控制台账号': 'webrpc console account',
+  '账号与 Token 在 webrpc.cn 维护。以下凭证仅保存在本机，仅本 App 可读。':
+      'Accounts and Tokens are managed on webrpc.cn. These credentials stay on this device and are readable only by this app.',
+  '登录账号（邮箱）': 'Sign-in email',
+  '本机未保存 webrpc 控制台邮箱/密码。一键注册后请直接设置口令登录（不要清除本机账号）。续费时需手动登录 webrpc.cn。':
+      'No webrpc console email/password is saved on this device. After one-tap signup, set a passphrase and sign in (do not clear the local account). Renewing will require signing in on webrpc.cn manually.',
+  '设备 Token（连 webrpc 网络）': 'Device Token (webrpc network)',
+  '更多': 'More',
+  '当前本机没有 webrpc 控制台账号密码，已打开官网，请手动登录后续费。若曾用一键注册，请重新一键注册或在本页查看是否已保存凭证。':
+      'No webrpc console credentials on this device. Opened the website — sign in manually to renew. If you used one-tap signup before, sign up again or check whether credentials are saved here.',
 };

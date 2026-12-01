@@ -71,6 +71,54 @@ class PortalApi {
     debugPrint('[portal] revokeToken ok');
   }
 
+  /// 签发控制台一次性 SSO 链接（系统浏览器打开，不把密码放进 URL）。
+  ///
+  /// [redirect]：`token` / `order` / `index`；续费与管理 Token 用 `token`。
+  Future<String> createConsoleSsoLink({
+    required String email,
+    required String password,
+    String redirect = 'token',
+  }) async {
+    final e = email.trim();
+    final p = password.trim();
+    if (e.isEmpty || p.isEmpty) {
+      throw PortalException('邮箱和密码不能为空'.tr);
+    }
+    final json = await _postJson(
+      Uri.parse('$apiBase/createConsoleSsoLink'),
+      {
+        'email': e,
+        'password': p,
+        'redirect': redirect.trim().isEmpty ? 'token' : redirect.trim(),
+      },
+    );
+    final data = json['data'];
+    if (data is Map) {
+      final openUrl = ('${data['openUrl'] ?? ''}').trim();
+      if (openUrl.isNotEmpty) return openUrl;
+      final sso = ('${data['ssoToken'] ?? ''}').trim();
+      if (sso.isNotEmpty) {
+        return 'https://www.webrpc.cn/token.html?sso=$sso';
+      }
+    }
+    throw PortalException('无法生成控制台登录链接，请稍后重试'.tr);
+  }
+
+  /// 用 Portal 账号刷新指定设备 Token 的过期时间（毫秒）。
+  Future<int> refreshDeviceExpireTime({
+    required String email,
+    required String portalPassword,
+    required String deviceToken,
+  }) async {
+    final session = await _login(email.trim(), portalPassword.trim());
+    final rows = await _fetchTokens(session);
+    final want = deviceToken.trim();
+    for (final row in rows) {
+      if (row.token == want) return row.expireTimeMs;
+    }
+    throw PortalException('未找到当前设备 Token，请到 webrpc 控制台核对'.tr);
+  }
+
   Future<void> _register(String email, String password) async {
     await _postJson(
       Uri.parse('$apiBase/register'),

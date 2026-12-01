@@ -53,11 +53,17 @@ class _WebrpcLifecycleState extends State<WebrpcLifecycle>
       return;
     }
     // Soft recover first; escalates to full Login when offline / callback dead.
+    // Also refresh portal Token expiry after user may have renewed on webrpc.cn.
     unawaited(() async {
       try {
         await auth.ensureWebrpcAlive(forceRelogin: false);
       } catch (_) {
         // Drive/chat screens still heal on their own; avoid crashing lifecycle.
+      }
+      try {
+        await auth.refreshTokenExpiry(silent: true);
+      } catch (_) {
+        // Ignore; banner keeps last known expiry until next successful refresh.
       }
     }());
   }

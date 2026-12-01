@@ -15,6 +15,7 @@ import '../theme/app_theme.dart';
 import '../utils/app_snack.dart';
 import '../widgets/nas_entry_leading.dart';
 import '../widgets/nas_storage_header.dart';
+import '../widgets/token_renew_banner.dart';
 import 'drive_move_screen.dart';
 import 'drive_preview_screen.dart';
 import 'drive_tasks_screen.dart';
@@ -582,8 +583,12 @@ class _DriveBrowserScreenState extends State<DriveBrowserScreen>
               child: const Icon(Icons.upload),
             )
           : null,
-      body: !session.connected
-          ? Center(
+      body: Column(
+        children: [
+          const TokenRenewBanner(),
+          Expanded(
+            child: !session.connected
+                ? Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: Column(
@@ -742,6 +747,9 @@ class _DriveBrowserScreenState extends State<DriveBrowserScreen>
                   Expanded(child: _buildList(session, dateFmt)),
               ],
             ),
+          ),
+        ],
+      ),
     );
   }
 

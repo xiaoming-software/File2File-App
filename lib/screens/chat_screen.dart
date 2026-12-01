@@ -18,6 +18,7 @@ import '../services/voice_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/app_snack.dart';
 import '../widgets/message_visibility.dart';
+import '../widgets/token_renew_banner.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key, required this.sessionId});
@@ -457,6 +458,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ),
       body: Column(
         children: [
+          const TokenRenewBanner(),
           if (session.connectError.isNotEmpty)
             Material(
               color: Colors.red.shade50,
