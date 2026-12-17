@@ -95,6 +95,8 @@ const Map<String, String> kEnTranslations = {
   '回调端口连接失败: \$receivePort': 'Failed to connect to callback port: \$receivePort',
   '回调读取未建立': 'Callback reader was not established',
   '图像': 'Image',
+  '图片中有多个二维码': 'Multiple QR codes found in this image',
+  '二维码': 'QR code',
   '基于': 'Based on ',
   '备注': 'Label',
   '备注 / 口令': 'Label / passphrase',
@@ -207,6 +209,7 @@ const Map<String, String> kEnTranslations = {
   '服务器返回异常（HTTP \${resp.statusCode}）': 'Unexpected server response (HTTP \${resp.statusCode})',
   '未命名会话': 'Untitled session',
   '未收到文件数据（0 字节）': 'No file data received (0 bytes)',
+  '未识别到二维码': 'No QR code found',
   '未设置': 'Not set',
   '未连接': 'Not connected',
   '未连接，先点右上角连接': 'Not connected. Tap Connect at the top right.',
@@ -243,6 +246,7 @@ const Map<String, String> kEnTranslations = {
   '目录核对失败: \$msg': 'Folder check failed: \$msg',
   '目录核对超时': 'Folder check timed out',
   '目标目录与当前相同': 'Destination is the current folder',
+  '相册': 'Album',
   '相册图片': 'Photo',
   '相册视频': 'Video',
   '相册（可多选）': 'Album (multiple)',
@@ -407,10 +411,43 @@ const Map<String, String> kEnTranslations = {
   '账号与 Token 在 webrpc.cn 维护。以下凭证仅保存在本机，仅本 App 可读。':
       'Accounts and Tokens are managed on webrpc.cn. These credentials stay on this device and are readable only by this app.',
   '登录账号（邮箱）': 'Sign-in email',
-  '本机未保存 webrpc 控制台邮箱/密码。一键注册后请直接设置口令登录（不要清除本机账号）。续费时需手动登录 webrpc.cn。':
-      'No webrpc console email/password is saved on this device. After one-tap signup, set a passphrase and sign in (do not clear the local account). Renewing will require signing in on webrpc.cn manually.',
+  '本机未保存 webrpc 控制台邮箱/密码。注册后请直接设置口令登录（不要清除本机账号）。续费时需手动登录 webrpc.cn。':
+      'No webrpc console email/password is saved on this device. After signup, set a passphrase and sign in (do not clear the local account). Renewing will require signing in on webrpc.cn manually.',
   '设备 Token（连 webrpc 网络）': 'Device Token (webrpc network)',
   '更多': 'More',
   '当前本机没有 webrpc 控制台账号密码，已打开官网，请手动登录后续费。若曾用一键注册，请重新一键注册或在本页查看是否已保存凭证。':
       'No webrpc console credentials on this device. Opened the website — sign in manually to renew. If you used one-tap signup before, sign up again or check whether credentials are saved here.',
+
+  '没有 Token？去注册': 'No Token? Sign up',
+  '注册': 'Sign up',
+  '注册成功': 'Registration successful',
+  '注册失败': 'Registration failed',
+  '注册账号': 'Registered account',
+  '注册可试用；到期后请用账号中心凭证登录官网续费':
+      'Sign up for a trial. When it expires, renew on the website with credentials from Account.',
+  '使用真实邮箱注册 webrpc 账号，领取试用 Token':
+      'Register a webrpc account with a real email to claim a trial Token',
+  '邮箱': 'Email',
+  '邮箱验证码': 'Email code',
+  '发送验证码': 'Send code',
+  '重新发送（\$s秒）': 'Resend (\$s s)',
+  '验证码已发送，请查收邮箱': 'Verification code sent. Check your inbox.',
+  '请输入有效邮箱': 'Enter a valid email',
+  '请输入邮箱验证码': 'Enter the email verification code',
+  '请先填写邮箱': 'Enter your email first',
+  '密码': 'Password',
+  '确认密码': 'Confirm password',
+  '8～128 位': '8–128 characters',
+  '再次输入密码': 'Re-enter password',
+  '6 位数字': '6-digit code',
+  '两次输入的密码不一致': 'Passwords do not match',
+  '密码长度应为 8～128 位': 'Password must be 8–128 characters',
+  '邮箱、密码和验证码不能为空': 'Email, password, and verification code are required',
+  '返回登录': 'Back to sign-in',
+  '去登录': 'Go to sign-in',
+  '\$seconds 秒后自动返回登录页': 'Returning to sign-in in \$seconds s',
+  'Token 已领取并保存。即将返回登录页，请设置认证口令后登录。':
+      'Token claimed and saved. Returning to sign-in — set a passphrase, then sign in.',
+  '当前本机没有 webrpc 控制台账号密码，已打开官网，请手动登录后续费。若曾注册过，请重新注册或在本页查看是否已保存凭证。':
+      'No webrpc console credentials on this device. The website is open — sign in manually to renew. If you registered before, sign up again or check saved credentials here.',
 };

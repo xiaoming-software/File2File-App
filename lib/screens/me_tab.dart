@@ -213,7 +213,7 @@ class _MeTabState extends State<MeTab> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      '本机未保存 webrpc 控制台邮箱/密码。一键注册后请直接设置口令登录（不要清除本机账号）。续费时需手动登录 webrpc.cn。'
+                      '本机未保存 webrpc 控制台邮箱/密码。注册后请直接设置口令登录（不要清除本机账号）。续费时需手动登录 webrpc.cn。'
                           .tr,
                       style: TextStyle(
                         fontSize: 13.5,

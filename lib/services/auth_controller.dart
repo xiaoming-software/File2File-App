@@ -50,8 +50,6 @@ class AuthController extends ChangeNotifier {
   bool get isWebrpcOnline =>
       account != null && _webrpc.state == WebrpcLoginState.online;
 
-  int get registerRemaining => _store.quickRegisterRemaining();
-
   /// 当前账号是否已绑定可登录 webrpc.cn 的 Portal 邮箱密码。
   bool get hasPortalCredentials {
     final a = account;
@@ -117,7 +115,7 @@ class AuthController extends ChangeNotifier {
     if (!ok) {
       throw PortalException('无法打开浏览器'.tr);
     }
-    return '当前本机没有 webrpc 控制台账号密码，已打开官网，请手动登录后续费。若曾用一键注册，请重新一键注册或在本页查看是否已保存凭证。'
+    return '当前本机没有 webrpc 控制台账号密码，已打开官网，请手动登录后续费。若曾注册过，请重新注册或在本页查看是否已保存凭证。'
         .tr;
   }
 
@@ -204,18 +202,20 @@ class AuthController extends ChangeNotifier {
     await _runBusy(() => _loginInternal(saved, remember: true));
   }
 
-  /// Portal 一键领 Token，不登录 webrpc；用户需再填认证口令后点登录。
-  Future<SavedAccount?> oneClickRegister() async {
-    if (_store.quickRegisterRemaining() <= 0) {
-      errorMessage = '本机一键注册次数已用完，请改用已有 Token 登录'.tr;
-      notifyListeners();
-      throw PortalException(errorMessage!);
-    }
+  /// 邮箱验证码注册并领取 Token；不登录 webrpc，用户需再填认证口令后点登录。
+  Future<SavedAccount?> registerWithEmailCode({
+    required String email,
+    required String password,
+    required String code,
+  }) async {
     SavedAccount? created;
     await _runBusy(() async {
       progressMessage = '正在创建账户…'.tr;
       notifyListeners();
-      final result = await _portal.autoRegister(
+      final result = await _portal.registerWithEmailCode(
+        email: email,
+        password: password,
+        code: code,
         onProgress: (step, message) {
           progressMessage = switch (step) {
             'register' => '正在创建账户…'.tr,
@@ -226,7 +226,6 @@ class AuthController extends ChangeNotifier {
           notifyListeners();
         },
       );
-      await _store.bumpQuickRegisterCount();
       created = SavedAccount(
         token: result.deviceToken,
         password: result.devicePassword,
@@ -242,6 +241,10 @@ class AuthController extends ChangeNotifier {
       progressMessage = null;
     });
     return created;
+  }
+
+  Future<void> sendRegisterEmailCode(String email) async {
+    await _portal.sendEmailCode(email: email, scene: 'register');
   }
 
   Future<void> logout({bool clearSaved = false}) async {

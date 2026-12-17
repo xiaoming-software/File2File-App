@@ -10,6 +10,7 @@ import '../models/account.dart';
 import '../services/auth_controller.dart';
 import '../theme/app_theme.dart';
 import 'login_qr_scan_screen.dart';
+import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
@@ -119,39 +120,28 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _oneClick() async {
+  Future<void> _openRegister() async {
     FocusScope.of(context).unfocus();
-    final auth = context.read<AuthController>();
-    try {
-      final created = await auth.oneClickRegister();
-      if (!mounted) return;
-      if (created == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(auth.errorMessage ?? '一键注册失败'.tr)),
-        );
-        return;
-      }
-      setState(() {
-        _tokenCtrl.text = created.token;
-        _passwordCtrl.text = created.password;
-        _passphraseCtrl.clear();
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Token 已领取。请设置认证口令后登录；webrpc 账号密码会保存在「我的」页，勿清除本机账号。'
-                .tr,
-          ),
+    final created = await Navigator.of(context).push<SavedAccount>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => const RegisterScreen(),
+      ),
+    );
+    if (!mounted || created == null) return;
+    setState(() {
+      _tokenCtrl.text = created.token;
+      _passwordCtrl.text = created.password;
+      _passphraseCtrl.clear();
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Token 已领取。请设置认证口令后登录；webrpc 账号密码会保存在「我的」页，勿清除本机账号。'
+              .tr,
         ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      final msg = auth.errorMessage ?? e.toString();
-      debugPrint('[login] oneClick failed: $msg');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(msg.isEmpty ? '一键注册失败'.tr : msg)),
-      );
-    }
+      ),
+    );
   }
 
   Future<void> _forgetSaved(SavedAccount a) async {
@@ -258,7 +248,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                 obscurePassword: _obscurePassword,
                                 remember: _remember,
                                 busy: auth.busy,
-                                registerRemaining: auth.registerRemaining,
                                 errorMessage: auth.errorMessage,
                                 progressMessage: auth.progressMessage,
                                 onToggleObscure: () => setState(
@@ -266,7 +255,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 onRemember: (v) => setState(() => _remember = v),
                                 onLogin: _submitLogin,
-                                onOneClick: _oneClick,
+                                onRegister: _openRegister,
                               ),
                             ),
                             if (showSaved) ...[
@@ -443,7 +432,7 @@ class _BrandBlock extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '一键注册可试用；到期后请用账号中心凭证登录官网续费'.tr,
+          '注册可试用；到期后请用账号中心凭证登录官网续费'.tr,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 12.5,
@@ -464,13 +453,12 @@ class _LoginCard extends StatelessWidget {
     required this.obscurePassword,
     required this.remember,
     required this.busy,
-    required this.registerRemaining,
     required this.errorMessage,
     required this.progressMessage,
     required this.onToggleObscure,
     required this.onRemember,
     required this.onLogin,
-    required this.onOneClick,
+    required this.onRegister,
   });
 
   final TextEditingController tokenCtrl;
@@ -479,13 +467,12 @@ class _LoginCard extends StatelessWidget {
   final bool obscurePassword;
   final bool remember;
   final bool busy;
-  final int registerRemaining;
   final String? errorMessage;
   final String? progressMessage;
   final VoidCallback onToggleObscure;
   final ValueChanged<bool> onRemember;
   final VoidCallback onLogin;
-  final VoidCallback onOneClick;
+  final VoidCallback onRegister;
 
   @override
   Widget build(BuildContext context) {
@@ -627,15 +614,13 @@ class _LoginCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             TextButton(
-              onPressed: busy || registerRemaining <= 0 ? null : onOneClick,
+              onPressed: busy ? null : onRegister,
               style: TextButton.styleFrom(
                 foregroundColor: AppTheme.accent,
                 minimumSize: const Size.fromHeight(40),
               ),
               child: Text(
-                registerRemaining <= 0
-                    ? '一键注册次数已用完'.tr
-                    : AppL10n.current.fill(r'没有 Token？一键注册（剩 $registerRemaining 次）', {r'$registerRemaining': '$registerRemaining'}),
+                '没有 Token？去注册'.tr,
                 style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
@@ -796,7 +781,7 @@ class _SavedAccounts extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              a.autoRegistered ? '一键注册账号'.tr : '手动 Token'.tr,
+                              a.autoRegistered ? '注册账号'.tr : '手动 Token'.tr,
                               style: TextStyle(
                                 fontSize: 11.5,
                                 color: AppTheme.ink.withValues(alpha: 0.42),

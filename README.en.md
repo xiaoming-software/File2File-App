@@ -95,7 +95,7 @@ Files remain under the directory you configure on the server; reads and writes u
 
 ## Getting started
 
-Both peers (or the NAS server) need a [webrpc](https://www.webrpc.cn/) **Token** and **password**. Register on the website to obtain Tokens, or use **one-click registration** in the app when available (subject to webrpc rules shown in the UI).
+Both peers (or the NAS server) need a [webrpc](https://www.webrpc.cn/) **Token** and **password**. Register on the website to obtain Tokens, or tap **Sign up** on the app login screen and complete email + verification-code registration to claim a trial Token (password rules match the website: 8–128 characters).
 
 > Never commit Tokens, passwords, or passphrases to the repository, scripts, or public docs. Enter them only inside the app.
 
@@ -209,7 +209,7 @@ Chat transfers are device-to-device. The drive feature talks to your own [`myweb
 Yes. Connectivity uses [webrpc](https://www.webrpc.cn/). No fixed public IP or port mapping is required.
 
 **Where do I get a Token?**  
-Register and manage Tokens at [webrpc](https://www.webrpc.cn/). The app may also offer one-click registration when enabled.
+Register and manage Tokens at [webrpc](https://www.webrpc.cn/). You can also tap **Sign up** on the app login screen and register with an email verification code to claim a trial Token.
 
 **Why do I need two Tokens for NAS?**  
 One Token for home `mywebdisk-server`, another for the phone client. When adding a drive in the app, enter the **server** Token and passphrase. See [mywebdisk](https://github.com/xiaoming-software/mywebdisk).

@@ -54,7 +54,7 @@
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>用于选择相册中的照片和视频发送到会话</string>
+	<string>用于选择相册中的照片和视频发送到会话，以及从相册图片识别登录/连接二维码</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>用于将聊天接收与网盘下载的图片、视频保存到相册</string>
 	<key>NSCameraUsageDescription</key>

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../utils/qr_gallery_pick.dart';
 import '../utils/webrpc_qr.dart';
 
 /// Scan peer-connect QR (`token` + `permission`) for chat / drive create forms.
@@ -22,6 +23,7 @@ class _PeerQrScanScreenState extends State<PeerQrScanScreen> {
 
   bool _handled = false;
   bool _torchOn = false;
+  bool _pickingAlbum = false;
   DateTime? _lastTipAt;
 
   @override
@@ -40,26 +42,47 @@ class _PeerQrScanScreenState extends State<PeerQrScanScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _onDetect(BarcodeCapture capture) async {
+  Future<void> _applyRaw(String raw) async {
     if (_handled || !mounted) return;
+    final parsed = parseWebrpcQr(raw);
+    if (parsed.kind == WebrpcQrKind.login) {
+      _tip('这是登录码，请用登录页扫'.tr);
+      return;
+    }
+    if (parsed.kind != WebrpcQrKind.peer || parsed.peer == null) {
+      _tip('无效的连接二维码'.tr);
+      return;
+    }
+    _handled = true;
+    HapticFeedback.mediumImpact();
+    await _controller.stop();
+    if (!mounted) return;
+    Navigator.of(context).pop(parsed.peer);
+  }
+
+  Future<void> _onDetect(BarcodeCapture capture) async {
+    if (_handled || _pickingAlbum || !mounted) return;
     for (final barcode in capture.barcodes) {
       final raw = barcode.rawValue;
       if (raw == null || raw.isEmpty) continue;
-      final parsed = parseWebrpcQr(raw);
-      if (parsed.kind == WebrpcQrKind.login) {
-        _tip('这是登录码，请用登录页扫'.tr);
-        return;
-      }
-      if (parsed.kind != WebrpcQrKind.peer || parsed.peer == null) {
-        _tip('无效的连接二维码'.tr);
-        return;
-      }
-      _handled = true;
-      HapticFeedback.mediumImpact();
-      await _controller.stop();
-      if (!mounted) return;
-      Navigator.of(context).pop(parsed.peer);
+      await _applyRaw(raw);
       return;
+    }
+  }
+
+  Future<void> _pickFromAlbum() async {
+    if (_handled || _pickingAlbum) return;
+    setState(() => _pickingAlbum = true);
+    try {
+      final raw = await pickQrRawFromGallery(
+        context: context,
+        controller: _controller,
+        tip: _tip,
+      );
+      if (raw == null || !mounted) return;
+      await _applyRaw(raw);
+    } finally {
+      if (mounted) setState(() => _pickingAlbum = false);
     }
   }
 
@@ -98,6 +121,15 @@ class _PeerQrScanScreenState extends State<PeerQrScanScreen> {
                     tooltip: '关闭'.tr,
                   ),
                   const Spacer(),
+                  IconButton(
+                    onPressed: _pickingAlbum ? null : _pickFromAlbum,
+                    icon: const Icon(
+                      Icons.photo_library_outlined,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                    tooltip: '相册'.tr,
+                  ),
                   IconButton(
                     onPressed: _toggleTorch,
                     icon: Icon(

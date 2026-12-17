@@ -96,7 +96,7 @@ P2P 直连 · 默认加密 · 无需公网 IP · 基于 [webrpc](https://www.web
 
 ## 如何开始
 
-两端（或网盘服务端）都需要 [webrpc](https://www.webrpc.cn/) 的 **Token** 与 **密码**。可在官网注册并领取 / 购买 Token；应用内也支持 **一键注册** 领取 Token（以实际界面与 webrpc 活动规则为准）。
+两端（或网盘服务端）都需要 [webrpc](https://www.webrpc.cn/) 的 **Token** 与 **密码**。可在官网注册并领取 / 购买 Token；也可在 App 登录页点 **「注册」**，用真实邮箱 + 验证码完成注册并领取试用 Token（密码规则与官网一致：8～128 位）。
 
 > 请勿把 Token、密码、认证口令写入仓库、脚本或公开文档。仅在应用内填写。
 
@@ -210,7 +210,7 @@ flutter build ios    # iOS（需在 macOS + Xcode 完成签名）
 可以。连接与传输依赖 [webrpc](https://www.webrpc.cn/)，不要求固定公网 IP 或端口映射。
 
 **Token 从哪里获取？**  
-前往 [webrpc 官网](https://www.webrpc.cn/) 注册并管理 Token；也可在 App 登录页使用一键注册（若功能可用）。
+前往 [webrpc 官网](https://www.webrpc.cn/) 注册并管理 Token；也可在 App 登录页点 **「注册」**，用邮箱验证码注册并领取试用 Token。
 
 **为什么网盘要用两枚 Token？**  
 一枚给家里的 `mywebdisk-server`，另一枚给手机客户端。连接网盘时，在 App 里填写**服务端那枚** Token 与口令。详见 [mywebdisk 说明](https://github.com/xiaoming-software/mywebdisk)。

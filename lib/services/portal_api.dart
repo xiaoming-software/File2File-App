@@ -18,6 +18,69 @@ class PortalApi {
   final http.Client _client;
   final _rng = Random.secure();
 
+  /// 发送邮箱验证码。scene: `register` | `login`。
+  Future<void> sendEmailCode({
+    required String email,
+    String scene = 'register',
+  }) async {
+    final e = email.trim();
+    if (e.isEmpty) {
+      throw PortalException('请先填写邮箱'.tr);
+    }
+    await _postJson(
+      Uri.parse('$apiBase/sendEmailCode'),
+      {'email': e, 'scene': scene},
+    );
+  }
+
+  /// 邮箱验证码注册，成功后领取设备 Token（与原一键注册后续流程一致）。
+  Future<AutoRegisterResult> registerWithEmailCode({
+    required String email,
+    required String password,
+    required String code,
+    void Function(String step, String message)? onProgress,
+  }) async {
+    final e = email.trim();
+    final p = password;
+    final c = code.trim();
+    if (e.isEmpty || p.isEmpty || c.isEmpty) {
+      throw PortalException('邮箱、密码和验证码不能为空'.tr);
+    }
+    if (p.length < 8 || p.length > 128) {
+      throw PortalException('密码长度应为 8～128 位'.tr);
+    }
+
+    final deadline = DateTime.now().add(registerTimeout);
+    debugPrint('[portal] registerWithEmailCode start email=$e');
+
+    try {
+      onProgress?.call('register', 'creating-account');
+      final session = await _registerWithCode(e, p, c);
+
+      onProgress?.call('login', 'signing-in');
+      final sessionToken = session.isNotEmpty ? session : await _login(e, p);
+
+      onProgress?.call('tokens', 'claiming-tokens');
+      final rows = await _waitForTokens(sessionToken, deadline);
+      final first = rows.first;
+
+      onProgress?.call('done', 'complete');
+      debugPrint('[portal] registerWithEmailCode ok token=${first.token}');
+      return AutoRegisterResult(
+        email: e.toLowerCase(),
+        portalPassword: p,
+        deviceToken: first.token,
+        devicePassword: first.password,
+        expireTimeMs: first.expireTimeMs,
+      );
+    } catch (err, st) {
+      debugPrint('[portal] registerWithEmailCode failed: $err');
+      debugPrint('[portal] $st');
+      rethrow;
+    }
+  }
+
+  /// 旧版无验证码注册（保留兼容，客户端新流程不再调用）。
   Future<AutoRegisterResult> autoRegister({
     void Function(String step, String message)? onProgress,
   }) async {
@@ -124,6 +187,23 @@ class PortalApi {
       Uri.parse('$apiBase/register'),
       {'email': email, 'password': password},
     );
+  }
+
+  /// 返回会话 token（若后端已自动登录）；否则返回空串。
+  Future<String> _registerWithCode(
+    String email,
+    String password,
+    String code,
+  ) async {
+    final json = await _postJson(
+      Uri.parse('$apiBase/registerWithCode'),
+      {'email': email, 'password': password, 'code': code},
+    );
+    final data = json['data'];
+    if (data is Map) {
+      return ('${data['token'] ?? ''}').trim();
+    }
+    return '';
   }
 
   Future<String> _login(String email, String password) async {

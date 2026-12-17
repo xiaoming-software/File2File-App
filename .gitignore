@@ -1,3 +1,16 @@
+# Nested / local Git metadata & credentials — never publish
+# （仓库根目录的 .git/ 本身不会被 git 跟踪；这里防止嵌套仓库、拷贝进来的 .git、本地凭据被误加）
+.git/
+**/.git/
+.gitconfig
+**/.gitconfig
+.git-credentials
+**/.git-credentials
+.git-credentials.d/
+**/.git-credentials.d/
+.gitsecret/
+**/.gitsecret/
+
 # Miscellaneous
 *.class
 *.log
@@ -58,8 +71,22 @@ android/keystore/
 *.jks
 *.keystore
 
-# Release APK / AAB — keep local only, never push to GitHub (>100MB limit)
+# Signing / certificates / Apple export options (local only)
+**/signing/
+*.p12
+*.pem
+*.cer
+*.certSigningRequest
+*.mobileprovision
+ios/ExportOptions-AppStore.plist
+ios/ExportOptions*.plist
+
+# Local build / release / device scripts (contain machine paths & signing ops)
+/scripts/
+/tool/
+
+# Release APK / AAB / IPA — keep local only, never push to GitHub
 *.apk
 *.aab
-/dist/*.apk
-/dist/*.aab
+*.ipa
+/dist/
